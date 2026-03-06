@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Løb</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #1e1e2e;
+    --text: #eeeaf8;
+    --muted: #55526a;
+    --accent: #a8ff78;
+    --accent2: #78c8ff;
+    --miss: #ff5e5e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* subtle grid bg */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(168,255,120,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(168,255,120,.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .container { max-width: 440px; margin: 0 auto; padding: 40px 20px 80px; }
+
+  /* HEADER */
+  .header { margin-bottom: 36px; }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 12vw, 4.5rem);
+    font-style: italic;
+    line-height: .95;
+    letter-spacing: -2px;
+    color: var(--text);
+  }
+  h1 span { color: var(--accent); }
+  .subtitle { color: var(--muted); font-size: 13px; margin-top: 10px; letter-spacing: .05em; }
+
+  /* WEEK NAV */
+  .week-nav {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+  }
+  .nav-btn {
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center; transition: all .15s;
+  }
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .week-label { flex: 1; text-align: center; font-size: 12px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+
+  /* STREAK */
+  .streak-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .streak-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    line-height: 1;
+    color: var(--accent);
+    font-style: italic;
+  }
+  .streak-info { flex: 1; }
+  .streak-title { font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px; }
+  .streak-sub { font-size: 13px; color: var(--text); }
+  .streak-flame { font-size: 2rem; }
+
+  /* THIS WEEK PROGRESS */
+  .week-progress {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 20px;
+  }
+  .wp-label { font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 14px; }
+  .wp-dots {
+    display: flex; gap: 10px; justify-content: center; margin-bottom: 14px;
+  }
+  .wp-dot {
+    width: 56px; height: 56px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 2px solid var(--border);
+    font-size: 11px; color: var(--muted);
+    transition: all .2s;
+    cursor: default;
+    gap: 2px;
+  }
+  .wp-dot .dot-day { font-size: 9px; letter-spacing: .05em; text-transform: uppercase; }
+  .wp-dot .dot-icon { font-size: 18px; line-height: 1; }
+  .wp-dot.done { border-color: var(--accent); background: rgba(168,255,120,.08); color: var(--accent); }
+  .wp-dot.miss { border-color: var(--miss); background: rgba(255,94,94,.08); color: var(--miss); }
+  .wp-dot.today { border-color: var(--accent2); color: var(--accent2); }
+  .wp-dot.future { opacity: .35; }
+
+  .wp-fraction {
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--text);
+  }
+  .wp-fraction span { color: var(--muted); font-family: 'Outfit', sans-serif; font-size: .85rem; }
+
+  /* BIG LOG BUTTON */
+  .log-section { margin-bottom: 20px; }
+  .log-btn {
+    width: 100%; padding: 22px;
+    border-radius: 16px; border: 2px solid var(--accent);
+    background: rgba(168,255,120,.07);
+    color: var(--accent);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-style: italic;
+    cursor: pointer; letter-spacing: -.5px;
+    transition: all .2s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .log-btn:hover { background: rgba(168,255,120,.15); transform: translateY(-1px); }
+  .log-btn:active { transform: scale(.98); }
+  .log-btn.logged {
+    border-color: var(--muted); color: var(--muted);
+    background: none; cursor: default; font-style: normal; font-size: 1rem;
+  }
+  .log-btn.not-run-day {
+    border-color: var(--border); color: var(--muted);
+    background: none; font-style: normal; font-size: .95rem; font-family: 'Outfit', sans-serif;
+    cursor: default;
+  }
+  .log-btn.missed {
+    border-color: var(--miss); color: var(--miss);
+    background: rgba(255,94,94,.07); font-style: normal; font-size: 1rem;
+    cursor: pointer;
+  }
+
+  /* HISTORY */
+  .history { }
+  .hist-label { font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 12px; }
+  .hist-weeks { display: flex; flex-direction: column; gap: 8px; }
+  .hist-week {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hw-label { font-size: 12px; color: var(--muted); min-width: 80px; }
+  .hw-dots { display: flex; gap: 6px; flex: 1; }
+  .hw-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; border: 1px solid var(--border);
+  }
+  .hw-dot.done { background: rgba(168,255,120,.12); border-color: var(--accent); }
+  .hw-dot.miss { background: rgba(255,94,94,.08); border-color: var(--miss); }
+  .hw-dot.future { opacity: .2; }
+  .hw-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; color: var(--text); min-width: 28px; text-align: right;
+  }
+  .hw-score.perfect { color: var(--accent); }
+
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--accent); color: #0a0a0f;
+    padding: 12px 24px; border-radius: 99px;
+    font-size: 13px; font-weight: 500;
+    transition: transform .3s ease;
+    pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Løbe<span>vane</span></h1>
+    <div class="subtitle">Man · Ons · Fre — 3 gange om ugen</div>
+  </div>
+
+  <div class="week-nav">
+    <button class="nav-btn" onclick="changeWeek(-1)">‹</button>
+    <div class="week-label" id="weekLabel"></div>
+    <button class="nav-btn" onclick="changeWeek(1)">›</button>
+  </div>
+
+  <div class="streak-bar">
+    <div class="streak-num" id="streakNum">0</div>
+    <div class="streak-info">
+      <div class="streak-title">Ugers streak</div>
+      <div class="streak-sub" id="streakSub">Kom i gang!</div>
+    </div>
+    <div class="streak-flame" id="streakFlame">🏃</div>
+  </div>
+
+  <div class="week-progress">
+    <div class="wp-label">Denne uge</div>
+    <div class="wp-dots" id="wpDots"></div>
+    <div class="wp-fraction" id="wpFraction"></div>
+  </div>
+
+  <div class="log-section" id="logSection"></div>
+
+  <div class="history">
+    <div class="hist-label">Tidligere uger</div>
+    <div class="hist-weeks" id="histWeeks"></div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'loeb_v1';
+const RUN_DAYS = [1, 3, 5]; // Mon=1, Wed=3, Fri=5
+let data = {};
+
+// week offset from current week (0 = this week)
+let weekOffset = 0;
+
+function load() { try { data = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { data = {}; } }
+function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
+
+function dkey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function wkey(monday) { return 'w_' + dkey(monday); }
+
+// Get Monday of a week offset from today
+function getMondayOf(offset) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dow = today.getDay(); // 0=sun
+  const diff = (dow === 0 ? -6 : 1 - dow); // days to Monday
+  const mon = new Date(today.getTime() + (diff + offset*7)*86400000);
+  return mon;
+}
+
+function getRunDaysOfWeek(monday) {
+  // Mon=+0, Wed=+2, Fri=+4
+  return [0,2,4].map(d => new Date(monday.getTime() + d*86400000));
+}
+
+function today() { const t = new Date(); t.setHours(0,0,0,0); return t; }
+
+function isRunDay(d) { return RUN_DAYS.includes(d.getDay() === 0 ? 7 : d.getDay()); }
+// Mon=1,Tue=2...Sun=7 — we check 1,3,5
+
+function getStatus(d) {
+  return data[dkey(d)] || null; // 'ran' | 'missed' | null
+}
+
+function logRun(d, status) {
+  data[dkey(d)] = status;
+  save();
+  render();
+  showToast(status === 'ran' ? '🏃 Løbetur registreret!' : '✕ Markeret som glemt');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function calcStreak() {
+  // count consecutive full weeks (all 3 runs done) going backwards from last completed week
+  let streak = 0;
+  let offset = weekOffset <= 0 ? -1 : weekOffset - 1;
+  for (let i = offset; i >= offset - 52; i--) {
+    const mon = getMondayOf(i);
+    const days = getRunDaysOfWeek(mon);
+    const allDone = days.every(d => getStatus(d) === 'ran');
+    if (allDone) streak++;
+    else break;
+  }
+  return streak;
+}
+
+function changeWeek(dir) {
+  weekOffset += dir;
+  render();
+}
+
+function render() {
+  const monday = getMondayOf(weekOffset);
+  const runDays = getRunDaysOfWeek(monday);
+  const t = today();
+
+  // week label
+  const fri = runDays[2];
+  const opts = { day:'numeric', month:'short' };
+  document.getElementById('weekLabel').textContent =
+    (weekOffset === 0 ? 'Denne uge · ' : weekOffset === -1 ? 'Sidste uge · ' : '') +
+    monday.toLocaleDateString('da-DK', opts) + ' – ' + fri.toLocaleDateString('da-DK', opts);
+
+  // streak
+  const streak = calcStreak();
+  document.getElementById('streakNum').textContent = streak;
+  document.getElementById('streakSub').textContent =
+    streak === 0 ? 'Kom i gang!' : streak === 1 ? '1 uge i træk' : streak + ' uger i træk';
+  document.getElementById('streakFlame').textContent = streak >= 4 ? '🔥' : streak >= 2 ? '⚡' : '🏃';
+
+  // week dots
+  const dayNames = ['Man','Ons','Fre'];
+  let doneCount = 0;
+  let dotsHtml = '';
+  runDays.forEach((d, i) => {
+    const status = getStatus(d);
+    const isT = d.getTime() === t.getTime();
+    const isFut = d > t;
+    if (status === 'ran') doneCount++;
+    let cls = isFut ? 'future' : isT ? 'today' : status === 'ran' ? 'done' : status === 'missed' ? 'miss' : '';
+    const icon = status === 'ran' ? '✓' : status === 'missed' ? '✕' : isT ? '·' : '·';
+    dotsHtml += `<div class="wp-dot ${cls}">
+      <div class="dot-day">${dayNames[i]}</div>
+      <div class="dot-icon">${icon}</div>
+    </div>`;
+  });
+  document.getElementById('wpDots').innerHTML = dotsHtml;
+  document.getElementById('wpFraction').innerHTML =
+    `<b>${doneCount}</b> / 3 løbeture <span>denne uge</span>`;
+
+  // log button — only show for current week
+  const logSection = document.getElementById('logSection');
+  if (weekOffset === 0) {
+    // find today's run day or next upcoming
+    const todayRunDay = runDays.find(d => d.getTime() === t.getTime());
+    if (todayRunDay) {
+      const status = getStatus(todayRunDay);
+      if (status === 'ran') {
+        logSection.innerHTML = `<button class="log-btn logged">✓ Du løb i dag!</button>`;
+      } else if (status === 'missed') {
+        logSection.innerHTML = `<button class="log-btn missed" onclick="logRun(new Date('${dkey(todayRunDay)}'), 'ran')">↩ Fortryd – jeg løb alligevel</button>`;
+      } else {
+        logSection.innerHTML = `
+          <button class="log-btn" onclick="logRun(new Date('${dkey(todayRunDay)}'), 'ran')">
+            🏃 Jeg løb i dag!
+          </button>
+          <div style="margin-top:8px">
+            <button onclick="logRun(new Date('${dkey(todayRunDay)}'), 'missed')" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--border);background:none;color:var(--muted);font-family:'Outfit',sans-serif;font-size:12px;cursor:pointer;transition:all .15s;" onmouseover="this.style.borderColor='var(--miss)';this.style.color='var(--miss)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">
+              Jeg sprang over i dag
+            </button>
+          </div>`;
+      }
+    } else {
+      logSection.innerHTML = `<div class="log-btn not-run-day">Ikke løbedag i dag — næste er ${getNextRunDay()}</div>`;
+    }
+  } else {
+    // past/future week — allow manual logging
+    logSection.innerHTML = '';
+  }
+
+  // history
+  renderHistory();
+}
+
+function getNextRunDay() {
+  const t = today();
+  const days = ['søn','man','tirs','ons','tors','fre','lør'];
+  for (let i=1;i<=7;i++) {
+    const d = new Date(t.getTime()+i*86400000);
+    if (isRunDay(d)) return days[d.getDay()];
+  }
+}
+
+function renderHistory() {
+  const t = today();
+  let html = '';
+  // show last 8 weeks (excluding current)
+  for (let w = -1; w >= -8; w--) {
+    const mon = getMondayOf(w);
+    const days = getRunDaysOfWeek(mon);
+    const allPast = days.every(d => d <= t);
+    if (!allPast) continue;
+    const label = w === -1 ? 'Sidste uge' : mon.toLocaleDateString('da-DK',{day:'numeric',month:'short'});
+    let dotsHtml = '';
+    let done = 0;
+    days.forEach(d => {
+      const s = getStatus(d);
+      if (s === 'ran') done++;
+      const cls = s === 'ran' ? 'done' : s === 'missed' ? 'miss' : 'future';
+      const icon = s === 'ran' ? '✓' : s === 'missed' ? '✕' : '?';
+      dotsHtml += `<div class="hw-dot ${cls}" title="${d.toLocaleDateString('da-DK')}" onclick="jumpToWeek(${w})" style="cursor:pointer">${icon}</div>`;
+    });
+    html += `<div class="hist-week">
+      <div class="hw-label">${label}</div>
+      <div class="hw-dots">${dotsHtml}</div>
+      <div class="hw-score ${done===3?'perfect':''}">${done}/3</div>
+    </div>`;
+  }
+  document.getElementById('histWeeks').innerHTML = html ||
+    `<div style="color:var(--muted);font-size:12px;padding:16px 0;text-align:center">Ingen historik endnu</div>`;
+}
+
+function jumpToWeek(offset) {
+  weekOffset = offset;
+  render();
+}
+
+load();
+render();
+</script>
+</body>
+</html>
